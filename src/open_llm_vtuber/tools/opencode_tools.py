@@ -16,7 +16,7 @@ import re
 from pathlib import Path
 from typing import Dict, Any, List, Optional, Callable
 
-from ..harness.tool import ToolDef
+from vthelper.tools.system import ToolDef
 
 # ====== Constants ======
 

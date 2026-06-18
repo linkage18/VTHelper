@@ -37,10 +37,9 @@ from .config_manager import (
     validate_config,
 )
 from .work_state import WorkStateManager
-from .harness.tool_registry import ToolRegistry
-from .harness.tool import ToolDef
-from .harness.permission import PermissionSystem
-from .harness.memory_store import MemoryStore
+from vthelper.tools.system import ToolRegistry, ToolDef
+from vthelper.agent.permission import PermissionMiddleware as PermissionSystem
+from vthelper.agent.memory import MemoryStore
 from .tools.opencode_tools import all_tools as opencode_tools
 
 
