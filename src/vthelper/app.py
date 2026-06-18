@@ -56,9 +56,9 @@ class VTHelper:
             event_bus=self.bus,
         )
 
-        # L4: Memory
-        from .agent.memory import MemoryStore
-        self.memory = MemoryStore()
+        # L4: Memory System (分层记忆)
+        from .agent.memory import MemorySystem
+        self.memory = MemorySystem()
 
         # L4: Agent loop
         from .agent.loop import AgentLoop

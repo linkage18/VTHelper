@@ -50,7 +50,9 @@ class ToolSystem:
         if not tool:
             raise ToolNotFoundError(f"Tool '{name}' not found")
         try:
-            result = await tool.execute(args)
+            result = tool.execute(args)
+            if hasattr(result, '__await__'):
+                result = await result
             return result
         except Exception as e:
             logger.error(f"Tool '{name}' failed: {e}")
