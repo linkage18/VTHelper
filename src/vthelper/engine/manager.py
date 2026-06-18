@@ -3,40 +3,24 @@ from loguru import logger
 
 
 class ASREngine:
-    """Speech recognition engine wrapper."""
-    def __init__(self, config: dict):
-        self.config = config
-        self._engine = None
+    """Speech recognition engine wrapper (delegates to old system)."""
+    def __init__(self, engine=None):
+        self._engine = engine
 
     async def start(self):
-        from open_llm_vtuber.asr.asr_factory import ASRFactory
-        asr_model = self.config.get("asr_model", "sherpa_onnx_asr")
-        asr_cfg = self.config.get(asr_model, {})
-        self._engine = ASRFactory.get_asr_engine(asr_model, **asr_cfg)
-        logger.info("ASR engine started")
-
-    async def transcribe(self, audio) -> str:
-        return self._engine.transcribe(audio)
+        pass  # Engine managed by WebSocket service
 
     async def close(self):
         self._engine = None
 
 
 class TTSEngine:
-    """Text-to-speech engine wrapper."""
-    def __init__(self, config: dict):
-        self.config = config
-        self._engine = None
+    """Text-to-speech engine wrapper (delegates to old system)."""
+    def __init__(self, engine=None):
+        self._engine = engine
 
     async def start(self):
-        from open_llm_vtuber.tts.tts_factory import TTSFactory
-        model = self.config.get("tts_model", "edge_tts")
-        model_config = self.config.get(model, {})
-        self._engine = TTSFactory.get_tts_engine(model, **model_config)
-        logger.info(f"TTS engine started: {model}")
-
-    async def speak(self, text: str) -> str:
-        return await self._engine.async_generate_audio(text)
+        pass  # Engine managed by WebSocket service
 
     async def close(self):
         self._engine = None
@@ -60,23 +44,12 @@ class VADEngine:
 
 
 class Live2DEngine:
-    """Live2D model manager + expression mapping."""
-    def __init__(self, config: dict):
-        self.config = config
+    """Live2D model manager (delegates to old system)."""
+    def __init__(self):
         self._model = None
-        self._expression_map = {}
 
     async def start(self):
-        from open_llm_vtuber.live2d_model import Live2dModel
-        self._model = Live2dModel()
-        model_name = self.config.get("live2d_model_name", "mao_pro")
-        self._model.set_model(model_name)
-        self._expression_map = self._model.emo_map
-        logger.info(f"Live2D engine started: {model_name}")
-
-    def set_expression(self, name: str):
-        if self._model and name in self._expression_map:
-            self._expression_map.get(name)
+        pass  # Managed by WebSocket service
 
     async def close(self):
         self._model = None
@@ -93,19 +66,7 @@ class EngineManager:
         self.live2d: Optional[Live2DEngine] = None
 
     async def start(self):
-        cc = self._config.get("character_config", {})
-        if cc.get("asr_config", {}).get("asr_model"):
-            self.asr = ASREngine(cc.get("asr_config", {}))
-            await self.asr.start()
-        if cc.get("tts_config", {}).get("tts_model"):
-            self.tts = TTSEngine(cc.get("tts_config", {}))
-            await self.tts.start()
-        if cc.get("vad_config", {}).get("vad_model"):
-            self.vad = VADEngine(cc.get("vad_config", {}))
-            await self.vad.start()
-        if cc.get("live2d_model_name"):
-            self.live2d = Live2DEngine(cc)
-            await self.live2d.start()
+        logger.info("EngineManager started (engines managed by WebSocket service)")
 
     async def stop(self):
         for name, engine in [("TTS", self.tts), ("ASR", self.asr),

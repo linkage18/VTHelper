@@ -46,7 +46,7 @@ class VTHelper:
         await self.engine.start()
 
         # L5: Register tools
-        from .tools import create_tool_system
+        from .tools.system import create_tool_system
         self.tools = create_tool_system()
 
         # L4: Permission

@@ -45,6 +45,10 @@ class ToolSystem:
     def get_schemas(self) -> List[dict]:
         return [t.to_schema() for t in self._tools.values()]
 
+    def get_openai_tools(self) -> List[dict]:
+        """Backward-compatible alias for get_schemas()."""
+        return self.get_schemas()
+
     async def execute(self, name: str, args: Dict[str, Any]) -> Any:
         tool = self._tools.get(name)
         if not tool:

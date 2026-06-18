@@ -10,6 +10,7 @@ import os
 import shutil
 
 from fastapi import FastAPI
+from loguru import logger
 from starlette.middleware.cors import CORSMiddleware
 from starlette.responses import Response
 from starlette.staticfiles import StaticFiles as StarletteStaticFiles
@@ -118,35 +119,17 @@ class WebSocketServer:
         )
 
         # Mount static files with CORS-enabled handlers
-        self.app.mount(
-            "/live2d-models",
-            CORSStaticFiles(directory="live2d-models"),
-            name="live2d-models",
-        )
-        self.app.mount(
-            "/bg",
-            CORSStaticFiles(directory="backgrounds"),
-            name="backgrounds",
-        )
-        self.app.mount(
-            "/avatars",
-            AvatarStaticFiles(directory="avatars"),
-            name="avatars",
-        )
-
-        # Mount web tool directory separately from frontend
-        self.app.mount(
-            "/web-tool",
-            CORSStaticFiles(directory="web_tool", html=True),
-            name="web_tool",
-        )
-
-        # Mount main frontend last (as catch-all)
-        self.app.mount(
-            "/",
-            CORSStaticFiles(directory="frontend", html=True),
-            name="frontend",
-        )
+        for prefix, dirname, cls, kwargs in [
+            ("/live2d-models", "live2d-models", CORSStaticFiles, {}),
+            ("/bg", "backgrounds", CORSStaticFiles, {}),
+            ("/avatars", "avatars", AvatarStaticFiles, {}),
+            ("/web-tool", "web_tool", CORSStaticFiles, {"html": True}),
+            ("/", "frontend", CORSStaticFiles, {"html": True}),
+        ]:
+            if os.path.isdir(dirname):
+                self.app.mount(prefix, cls(directory=dirname, **kwargs), name=dirname)
+            else:
+                logger.warning(f"Skipping mount '{prefix}': directory '{dirname}' not found")
 
     async def initialize(self):
         """Asynchronously load the service context from config.

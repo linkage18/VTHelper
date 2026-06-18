@@ -39,7 +39,7 @@ from .config_manager import (
 from .work_state import WorkStateManager
 from vthelper.tools.system import ToolRegistry, ToolDef
 from vthelper.agent.permission import PermissionMiddleware as PermissionSystem
-from vthelper.agent.memory import MemoryStore
+from vthelper.agent.memory import MemorySystem as MemoryStore
 from .tools.opencode_tools import all_tools as opencode_tools
 
 
@@ -122,14 +122,14 @@ class ServiceContext:
         if not hasattr(self, '_permission_initialized'):
             self.memory_store = MemoryStore()
             self._permission_initialized = True
-        config_rules = getattr(self, '_permission_config', None)
+        # Load permission rules from conf.yaml
+        config_rules = self._load_permission_rules()
         ws_confirm_handler = self._build_confirm_handler()
         self.permission = PermissionSystem(
-            memory=self.memory_store,
             config_rules=config_rules,
-            send_confirm=ws_confirm_handler,
         )
         if ws_confirm_handler:
+            self.permission.set_send_confirm(ws_confirm_handler)
             logger.info(f"Permission confirm handler BUILT-IN (perm_id={id(self.permission)})")
         else:
             logger.warning(f"Permission confirm handler NOT built (perm_id={id(self.permission)})")
@@ -186,15 +186,14 @@ class ServiceContext:
                 if not hasattr(self, '_permission_initialized'):
                     self.memory_store = MemoryStore()
                     self._permission_initialized = True
-                config_rules = getattr(self, '_permission_config', None)
+                config_rules = self._load_permission_rules()
                 # Create confirm handler BEFORE PermissionSystem
                 ws_confirm_handler = self._build_confirm_handler()
                 self.permission = PermissionSystem(
-                    memory=self.memory_store,
                     config_rules=config_rules,
-                    send_confirm=ws_confirm_handler,
                 )
                 if ws_confirm_handler:
+                    self.permission.set_send_confirm(ws_confirm_handler)
                     logger.info(f"Permission confirm handler BUILT-IN (perm_id={id(self.permission)})")
                 else:
                     logger.warning(f"Permission confirm handler NOT built (perm_id={id(self.permission)})")
@@ -240,6 +239,22 @@ class ServiceContext:
             logger.debug(
                 "MCP components not initialized (use_mcpp is False or no enabled servers)."
             )
+
+    def _load_permission_rules(self) -> dict:
+        """Load permission rules from conf.yaml."""
+        import os
+        try:
+            import yaml
+            conf_path = os.path.join(os.path.dirname(__file__), "..", "..", "conf.yaml")
+            with open(conf_path, "r", encoding="utf-8") as f:
+                data = yaml.safe_load(f)
+            rules = data.get("harness", {}).get("permission", {})
+            if rules:
+                logger.info(f"Loaded {len(rules)} permission rules from config")
+            return rules
+        except Exception as e:
+            logger.warning(f"Failed to load permission rules: {e}")
+            return {}
 
     def _build_confirm_handler(self):
         """Build a confirm handler for the permission system if send_text is available."""

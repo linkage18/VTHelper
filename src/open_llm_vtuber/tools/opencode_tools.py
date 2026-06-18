@@ -276,14 +276,7 @@ async def question(args: Dict[str, Any]) -> str:
 
 all_tools = [
     ToolDef("bash", """\
-执行一条 shell 命令。可以用它来：
-- 运行程序（notepad, calc 等）
-- 操作鼠标和键盘（通过 Python/powershell）
-- 查看系统信息、进程列表
-- 安装软件包
-- 处理文件
-
-注意：命令以当前用户权限运行，每次执行前需要用户确认。
+执行 shell 命令。可用于运行程序、操作文件、查看系统信息。
 """, {
         "type": "object",
         "properties": {
@@ -295,16 +288,13 @@ all_tools = [
     }, bash),
 
     ToolDef("screenshot", """\
-截取当前屏幕截图并返回 base64 图片数据。
-注意：截图包含用户屏幕上所有可见内容，可能包含隐私信息（聊天记录、密码等）。
-仅在必要时使用，优先尝试别的方法。
+截取当前屏幕截图并保存为文件。
 """, {
         "type": "object", "properties": {},
     }, screenshot),
 
     ToolDef("read", """\
-读取一个文本文件的内容。
-文件路径必须是本地存在的文件。自动处理路径安全性检查。
+读取文本文件的内容。
 """, {
         "type": "object",
         "properties": {
@@ -314,8 +304,7 @@ all_tools = [
     }, read_file),
 
     ToolDef("write", """\
-将文本内容写入指定文件。
-如果父目录不存在会自动创建。覆盖已有文件。
+将文本内容写入文件（覆盖已有文件）。
 """, {
         "type": "object",
         "properties": {
@@ -326,8 +315,7 @@ all_tools = [
     }, write_file),
 
     ToolDef("glob", """\
-按 glob 模式搜索文件名。
-支持通配符：**/*.py、*.txt、data/**/等。
+搜索文件名（支持通配符如 *.py）。
 """, {
         "type": "object",
         "properties": {
@@ -338,8 +326,7 @@ all_tools = [
     }, glob_files),
 
     ToolDef("grep", """\
-在文件内容中搜索正则表达式匹配的行。
-需要有 ripgrep 或 findstr 工具。
+在文件内容中搜索指定的关键词。
 """, {
         "type": "object",
         "properties": {
@@ -351,9 +338,7 @@ all_tools = [
     }, grep_search),
 
     ToolDef("webfetch", """\
-从 HTTP/HTTPS URL 获取文本内容。
-不支持图片、二进制文件。
-最大响应 5MB。
+从网页 URL 获取文本内容。
 """, {
         "type": "object",
         "properties": {
@@ -363,14 +348,13 @@ all_tools = [
     }, webfetch),
 
     ToolDef("clipboard_read", """\
-读取系统剪贴板的文本内容。
-注意：可能包含用户复制的敏感信息（密码、密钥等）。
+读取剪贴板的文本内容。
 """, {
         "type": "object", "properties": {},
     }, clipboard_read),
 
     ToolDef("clipboard_write", """\
-将文本写入系统剪贴板。
+将文本写入剪贴板。
 """, {
         "type": "object",
         "properties": {
@@ -380,8 +364,7 @@ all_tools = [
     }, clipboard_write),
 
     ToolDef("system_info", """\
-获取操作系统基本信息（平台、CPU、内存、磁盘）。
-不包含个人信息。
+获取操作系统基本信息（平台、CPU、内存）。
 """, {
         "type": "object", "properties": {},
     }, system_info),
